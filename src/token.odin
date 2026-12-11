@@ -7,7 +7,7 @@ Token :: struct {
 }
 
 Token_Kind :: enum {
-	None = 0,
+	Skip = 0,
 
 	Ident,
 

@@ -1,0 +1,12 @@
+data $string0 = { b "Hello, World!", b 0 }
+function $__main() {
+@start
+    call $__echo(l $string0)
+    call $__exit(w 21)
+    ret
+}
+export function w $main() {
+@start
+    call $__main()
+    ret 0
+}

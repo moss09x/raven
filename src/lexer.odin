@@ -46,6 +46,18 @@ lex :: proc(self: ^Lexer) -> [dynamic]Token {
 	return tokens
 }
 
+span_from :: proc(self: ^Lexer) -> Span {
+	return {
+		start_idx  = self.start,
+		start_col  = self.start_col,
+		start_line = self.start_line,
+
+		end_idx  = self.idx,
+		end_col  = self.col,
+		end_line = self.line,
+	}
+}
+
 next :: proc(self: ^Lexer) -> Token {
 	return Token{}
 }

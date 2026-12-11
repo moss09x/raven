@@ -9,9 +9,6 @@ Lexer :: proc(source: []byte) -> Lexer {
 	return {
 		source = source,
 
-		start_col  = 1,
-		start_line = 1,
-
 		col  = 1,
 		line = 1,
 
@@ -29,14 +26,15 @@ Lexer :: struct {
 
 	indent_stack: [dynamic]uint,
 	pending_dedents: uint,
-	paren_depth: uint,
+	delimiter_depth: uint,
+
 	at_line_start: bool,
 }
 
 lex :: proc(self: ^Lexer) -> [dynamic]Token {
 	tokens: [dynamic]Token
 
-	for {
+	for true {
 		token := next(self)
 		if token.kind == .Skip do continue
 		append(&tokens, token)
@@ -44,6 +42,20 @@ lex :: proc(self: ^Lexer) -> [dynamic]Token {
 	}
 
 	return tokens
+}
+
+next :: proc(self: ^Lexer) -> Token {
+	handle_indentation(self)
+
+	return Token{}
+}
+
+handle_indentation :: proc(self: ^Lexer) {
+	if self.at_line_start && !in_delimiter(self) {}
+}
+
+in_delimiter :: proc(self: ^Lexer) -> bool {
+	return self.delimiter_depth > 0
 }
 
 span_from :: proc(self: ^Lexer) -> Span {
@@ -56,8 +68,4 @@ span_from :: proc(self: ^Lexer) -> Span {
 		end_col  = self.col,
 		end_line = self.line,
 	}
-}
-
-next :: proc(self: ^Lexer) -> Token {
-	return Token{}
 }

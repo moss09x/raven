@@ -2,7 +2,10 @@
 package raven
 
 main :: proc() {
-	echo("Hello, World!")
+	arena := init_arena()
+	defer deinit_arena(&arena)
+
+	context.allocator = allocator(&arena)
 
 	source := read_file("examples/main.rav")
 }

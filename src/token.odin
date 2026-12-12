@@ -1,10 +1,12 @@
 #+ private package
 package raven
 
+
 Token :: struct {
 	kind: Token_Kind,
 	span: Span,
 }
+
 
 Token_Kind :: enum {
 	Skip = 0,

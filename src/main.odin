@@ -9,4 +9,11 @@ main :: proc() {
 	context.allocator = allocator(&arena)
 
 	source := read_file("examples/main.rav")
+
+	lexer := Lexer(source)
+	tokens := lex(&lexer)
+
+	for token in tokens {
+		echo("%v", token.kind)
+	}
 }

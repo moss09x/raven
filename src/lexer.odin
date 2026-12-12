@@ -1,6 +1,7 @@
 #+ private file
 package raven
 
+
 @(private)
 Lexer :: proc(source: []byte) -> Lexer {
 	indents := make([dynamic]uint, 0, 16)
@@ -17,6 +18,7 @@ Lexer :: proc(source: []byte) -> Lexer {
 	}
 }
 
+
 Lexer :: struct {
 	source: []byte,
 
@@ -32,6 +34,7 @@ Lexer :: struct {
 	at_line_start: bool,
 }
 
+@(private)
 lex :: proc(self: ^Lexer) -> [dynamic]Token {
 	tokens: [dynamic]Token
 
@@ -44,6 +47,7 @@ lex :: proc(self: ^Lexer) -> [dynamic]Token {
 
 	return tokens
 }
+
 
 next :: proc(self: ^Lexer) -> Token {
 	kind: Token_Kind
@@ -59,8 +63,12 @@ next :: proc(self: ^Lexer) -> Token {
 
 	flush_start(self)
 
+	eat(self)
+	kind = .Skip
+
 	return Token{ kind, span_from(self) }
 }
+
 
 handle_pending_dedents :: proc(self: ^Lexer) -> Token_Kind {
 	if self.pending_dedents > 0 {
@@ -72,12 +80,14 @@ handle_pending_dedents :: proc(self: ^Lexer) -> Token_Kind {
 	return .No_Token
 }
 
+
 handle_scope :: proc(self: ^Lexer) -> Token_Kind {
 	if !self.at_line_start || self.delimiter_depth != 0 do return .No_Token
 
 	flush_start(self)
 
 	indent: uint
+	has_tab: bool
 
 	for !at_end(self) {
 		if peek(self) == ' ' {
@@ -86,7 +96,7 @@ handle_scope :: proc(self: ^Lexer) -> Token_Kind {
 		}
 		else if peek(self) == '\t' {
 			eat(self)
-			indent += 4
+			has_tab = true
 		}
 		else {
 			break
@@ -102,11 +112,14 @@ handle_scope :: proc(self: ^Lexer) -> Token_Kind {
 
 	if at_end(self) do return .No_Token
 
+	if has_tab do panic("Tabs are not allowed for indentation. Use 4 spaces.")
+
 	self.at_line_start = false
 
 	top := top_indent(self)
 
 	if indent > top {
+		if indent != top + 4 do panic("Indentation must be exactly 4 spaces.")
 		append(&self.indents, indent)
 		return .Indent
 	}
@@ -125,6 +138,7 @@ handle_scope :: proc(self: ^Lexer) -> Token_Kind {
 	return .No_Token
 }
 
+
 handle_end :: proc(self: ^Lexer) -> Token_Kind {
 	if !at_end(self) do return .No_Token
 
@@ -140,11 +154,13 @@ handle_end :: proc(self: ^Lexer) -> Token_Kind {
 	return .EOF
 }
 
+
 eat :: proc(self: ^Lexer) -> byte {
 	char := peek(self)
 	self.idx += 1
 
 	if char == '\n' {
+		if !in_delimiter(self) do self.at_line_start = true
 		self.line += 1
 		self.col = 0
 	}
@@ -154,15 +170,16 @@ eat :: proc(self: ^Lexer) -> byte {
 }
 
 
-
 peek :: proc(self: ^Lexer) -> byte {
 	if at_end(self) do return 0
 	return self.source[self.idx]
 }
 
+
 at_end :: proc(self: ^Lexer) -> bool {
 	return self.idx >= len(self.source)
 }
+
 
 in_delimiter :: proc(self: ^Lexer) -> bool {
 	return self.delimiter_depth > 0
@@ -175,6 +192,7 @@ flush_start :: proc(self: ^Lexer) {
 	self.start_line = self.line
 }
 
+
 span_from :: proc(self: ^Lexer) -> Span {
 	return {
 		start_idx  = self.start,
@@ -186,6 +204,7 @@ span_from :: proc(self: ^Lexer) -> Span {
 		end_line = self.line,
 	}
 }
+
 
 top_indent :: proc(self: ^Lexer) -> uint {
 	return self.indents[len(self.indents) - 1]

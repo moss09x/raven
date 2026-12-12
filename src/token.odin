@@ -22,7 +22,7 @@ Token_Kind :: enum {
 	Colon,
 	Indent,
 	Dedent,
-	Newline,
+	Semi,
 
 	// Literals
 	Lit_String,

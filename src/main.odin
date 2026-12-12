@@ -12,8 +12,4 @@ main :: proc() {
 
 	lexer := Lexer(source)
 	tokens := lex(&lexer)
-
-	for token in tokens {
-		echo("%v", token.kind)
-	}
 }

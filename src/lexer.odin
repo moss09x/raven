@@ -32,6 +32,8 @@ Lexer :: struct {
 	delimiter_depth: uint,
 
 	at_line_start: bool,
+
+	prev_token: Token_Kind,
 }
 
 @(private)
@@ -50,23 +52,98 @@ lex :: proc(self: ^Lexer) -> [dynamic]Token {
 
 
 next :: proc(self: ^Lexer) -> Token {
+	token := handle_indentation(self)
+	if token != .No_Token {
+		self.prev_token = token
+		return Token{ token, span_from(self) }
+	}
+
 	kind: Token_Kind
 
-	kind = handle_pending_dedents(self)
-	if kind != .No_Token do return Token{ kind, span_from(self) }
-
-	kind = handle_scope(self)
-	if kind != .No_Token do return Token{ kind, span_from(self) }
-
-	kind = handle_end(self)
-	if kind != .No_Token do return Token{ kind, span_from(self) }
+	for is_space(peek(self)) do eat(self)
 
 	flush_start(self)
 
-	eat(self)
-	kind = .Skip
+	char := eat(self)
 
+	switch char {
+		case ':': kind = .Colon
+		case ';': kind = .Semi
+
+		case '#':
+			skip_comment(self)
+			kind = .Skip
+
+		case '(':
+			self.delimiter_depth += 1
+			kind = .L_Paren
+
+		case ')':
+			if self.delimiter_depth < 1 do panic("Unmatched delimiter.")
+			self.delimiter_depth -= 1
+			kind = .R_Paren
+
+		case '\n':
+			if !in_delimiter(self) && ends_statement(self.prev_token) {
+				kind = .Semi
+			}
+			else {
+				kind = .Skip
+			}
+
+		case '"':
+			for peek(self) != '"' {
+				if peek(self) == '\n' do panic("Multi-line string literals not permitted.")
+				if at_end(self) do panic("Unterminated string literal.")
+				eat(self)
+			}
+
+			eat(self)
+
+			kind = .Lit_String
+
+		case 'a'..='z', 'A'..='Z', '_':
+			for is_alnum(peek(self)) do eat(self)
+
+			value := string(self.source[self.start:self.idx])
+
+			switch value {
+				case "fun": kind = .Fun
+				case: kind = .Ident
+			}
+
+		case '0'..='9':
+			for is_num(peek(self)) do eat(self)
+
+			kind = .Lit_Int
+
+		case:
+			panic("Unrecognized character.")
+	}
+
+	if kind != .Skip do self.prev_token = kind
 	return Token{ kind, span_from(self) }
+}
+
+
+skip_comment :: proc(self: ^Lexer) {
+	for !at_end(self) && peek(self) != '\n' do eat(self)
+}
+
+
+handle_indentation :: proc(self: ^Lexer) -> Token_Kind {
+	kind: Token_Kind
+
+	kind = handle_pending_dedents(self)
+	if kind != .No_Token do return kind
+
+	kind = handle_scope(self)
+	if kind != .No_Token do return kind
+
+	kind = handle_end(self)
+	if kind != .No_Token do return kind
+
+	return .No_Token
 }
 
 
@@ -103,7 +180,9 @@ handle_scope :: proc(self: ^Lexer) -> Token_Kind {
 		}
 	}
 
-	// Not doing comments for now
+	if peek(self) == '#' {
+		skip_comment(self)
+	}
 
 	if peek(self) == '\n' {
 		eat(self)
@@ -143,6 +222,10 @@ handle_end :: proc(self: ^Lexer) -> Token_Kind {
 	if !at_end(self) do return .No_Token
 
 	flush_start(self)
+
+	if ends_statement(self.prev_token) {
+		return .Semi
+	}
 
 	if len(self.indents) > 1 {
 		self.pending_dedents = len(self.indents) - 2
@@ -208,4 +291,35 @@ span_from :: proc(self: ^Lexer) -> Span {
 
 top_indent :: proc(self: ^Lexer) -> uint {
 	return self.indents[len(self.indents) - 1]
+}
+
+
+is_alnum :: proc(char: byte) -> bool {
+	return is_alpha(char) || is_num(char)
+}
+
+
+is_num :: proc(char: byte) -> bool {
+	return char >= '0' && char <= '9'
+}
+
+
+is_alpha :: proc(char: byte) -> bool {
+	return (char >= 'a' && char <= 'z') || (char >= 'A' && char <= 'Z') ||
+			char == '_'
+}
+
+
+is_space :: proc(char: byte) -> bool {
+	return char == ' ' || char == '\t'
+}
+
+
+ends_statement :: proc(kind: Token_Kind) -> bool {
+	#partial switch kind {
+		case .Ident, .Lit_Int, .Lit_String, .R_Paren:
+			return true
+		case:
+			return false
+	}
 }

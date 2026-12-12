@@ -26,5 +26,7 @@ Token_Kind :: enum {
 	Lit_String,
 	Lit_Int,
 
+	No_Token,
+
 	EOF
 }

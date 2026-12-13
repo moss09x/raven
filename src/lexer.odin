@@ -36,6 +36,7 @@ Lexer :: struct {
 	prev_token: Token_Kind,
 }
 
+
 @(private)
 lex :: proc(self: ^Lexer) -> [dynamic]Token {
 	tokens: [dynamic]Token

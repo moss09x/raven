@@ -12,4 +12,9 @@ main :: proc() {
 
 	lexer := Lexer(source)
 	tokens := lex(&lexer)
+
+	parser := Parser(tokens[:], source)
+	ast := parse(&parser)
+
+	echo("%v", ast)
 }

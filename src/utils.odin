@@ -9,9 +9,11 @@ import "core:fmt"
 
 allocator :: vmem.arena_allocator
 
+
 echo :: proc(args: ..any) {
 	fmt.print(..args, sep = "")
 }
+
 
 read_file :: proc(path: string) -> []byte {
 	data, err := os.read_entire_file(path, context.allocator)

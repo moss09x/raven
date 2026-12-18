@@ -16,5 +16,6 @@ main :: proc() {
 	parser := Parser(tokens[:], source)
 	ast := parse(&parser)
 
-	echo("%v", ast)
+	ast_printer := Ast_Printer(source)
+	print(&ast_printer, &ast)
 }

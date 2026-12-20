@@ -10,5 +10,5 @@ main :: proc() {
 
 	source := string(read_file("examples/main.rav"))
 
-	tokens := lex(source)
+	reporter := new_reporter(source, "examples/main.rav")
 }

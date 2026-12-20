@@ -24,6 +24,7 @@ echo :: proc(args: ..any) {
 	fmt.print(..args, sep = "")
 }
 
+aprintf :: fmt.aprintf
 
 read_file :: proc(path: string) -> []byte {
 	data, err := os.read_entire_file(path, context.allocator)

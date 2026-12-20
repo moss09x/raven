@@ -59,11 +59,23 @@ next :: proc(lexer: ^Lexer) -> Option(Token) {
 
 	if lexer.at_line_start && lexer.delimiter_depth == 0 {
 		for true {
+			flush_start(lexer)
+
+			indent: uint
+			has_tab: bool
+
 
 		}
 	}
 
 	return nil
+}
+
+
+flush_start :: proc(lexer: ^Lexer) {
+	lexer.start_pos  = lexer.pos
+	lexer.start_col  = lexer.col
+	lexer.start_line = lexer.line
 }
 
 
@@ -79,9 +91,9 @@ new_token_from :: proc(lexer: ^Lexer, kind: Token_Kind) -> Token {
 eat :: proc(lexer: ^Lexer) -> rune {
 	char, width := peek_width(lexer)
 
-	if width == 0 do return RUNE_EOF
-
 	lexer.pos += uint(width)
+
+	if width == 0 do return RUNE_EOF
 
 	if char == '\n' {
 		lexer.line += 1

@@ -1,13 +1,23 @@
 #+ private package
 package raven
 
+import "core:unicode/utf8"
 import "core:mem"
 import vmem "core:mem/virtual"
 import "core:os"
 import "core:fmt"
 
 
+Option :: union($T: typeid) {
+	T
+}
+
+
+RUNE_EOF :: utf8.RUNE_EOF
+
+
 allocator :: vmem.arena_allocator
+decode_rune :: utf8.decode_rune
 
 
 echo :: proc(args: ..any) {

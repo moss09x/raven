@@ -3,14 +3,13 @@ package raven
 
 
 Token :: struct {
-	kind: Token_Kind,
-	span: Span,
+	kind:   Token_Kind,
+	span:   Span,
+	lexeme: string,
 }
 
 
 Token_Kind :: enum {
-	Skip = 0,
-
 	Ident,
 
 	// Keywords
@@ -27,8 +26,6 @@ Token_Kind :: enum {
 	// Literals
 	Lit_String,
 	Lit_Int,
-
-	No_Token,
 
 	EOF
 }

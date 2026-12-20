@@ -3,10 +3,10 @@ package raven
 
 
 Span :: struct {
-	start_idx:  uint,
+	start_pos:  uint,
 	start_col:  uint,
 	start_line: uint,
-	end_idx:    uint,
+	end_pos:    uint,
 	end_col:    uint,
 	end_line:   uint
 }

@@ -1,31 +1,32 @@
-#+ private package
+#+ private file
 package raven
 
 
+@(private)
 Token :: struct {
-	kind:   Token_Kind,
-	span:   Span,
-	lexeme: string,
+	kind: Token_Kind,
+	span: Span,
+	text: string,
 }
 
 
-Token_Kind :: enum {
-	Ident,
+@(private)
+Token_Kind :: enum u32 {
+	VOID = 0, // Not void keyword, represents absence of token
 
-	// Keywords
-	Fun,
+	IDENT,
 
-	// Punctuators
-	L_Paren,
-	R_Paren,
-	Colon,
-	Indent,
-	Dedent,
-	Semi,
+	FUN,
 
-	// Literals
-	Lit_String,
-	Lit_Int,
+	INDENT,
+	DEDENT,
+	LPAREN,
+	RPAREN,
+	COLON,
+	SEMI,
 
-	EOF
+	LIT_STRING,
+	LIT_INT,
+
+	EOF,
 }

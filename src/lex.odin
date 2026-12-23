@@ -44,7 +44,19 @@ peek :: proc(lexer: ^Lexer) -> rune {
 }
 
 
-peek_with_width :: proc(lexer: ^Lexer) -> (char: rune, width: int) {
+peek_with_width :: proc(lexer: ^Lexer) -> (rune, int) {
+	assert(uint(lexer.pos) <= len(lexer.input))
+
+	if uint(lexer.pos) == len(lexer.input) do return utf8.RUNE_EOF, 0
+
+	char := lexer.input[lexer.pos]
+
+	if char == '\r' {
+
+	}
+
+	if is_ascii(char) do return rune(char), 1
+
 	return utf8.decode_rune_in_string(lexer.input[lexer.pos:])
 }
 
@@ -58,4 +70,9 @@ span_from :: proc(lexer: ^Lexer) -> Span {
 		end_col  = lexer.col,
 		end_line = lexer.line,
 	}
+}
+
+
+is_ascii :: proc(char: byte) -> bool {
+	return char < 128
 }

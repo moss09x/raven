@@ -48,6 +48,7 @@ main :: proc() {
 	}
 }
 
+
 print_usage :: proc() {
 	fmt.println("Usage: raven <file>")
 	os.exit(1)

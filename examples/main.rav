@@ -1,8 +1,8 @@
-fun main() -> none:
-    screen_width:  i32 = 800
-    screen_height: i32 = 450
+fun main():
+    screen_width:  int = 800
+    screen_height: int = 450
 
-    init_window(screen_width, screen_height, "raylib [core] example - basic window")
+    init_window(screen_width, screen_height, "Basic Window")
     defer close_window()
 
     set_target_fps(60)

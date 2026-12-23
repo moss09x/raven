@@ -17,12 +17,17 @@ Token_Kind :: enum u32 {
 	IDENT,
 
 	FUN,
+	DEFER,
+	WHILE,
+	NOT,
 
 	INDENT,
 	DEDENT,
 	LPAREN,
 	RPAREN,
 	COLON,
+	EQUAL,
+	COMMA,
 	SEMI,
 
 	LIT_STRING,

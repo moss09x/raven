@@ -40,11 +40,7 @@ main :: proc() {
 	tokens := lex(input)
 
 	for token in tokens {
-		fmt.printfln(
-			"%10v %v",
-			token.kind,
-			input[token.span.start_pos:token.span.end_pos]
-		)
+		fmt.printfln("%-10v%v", token.kind, token.text)
 	}
 }
 

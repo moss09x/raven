@@ -1,4 +1,0 @@
-program   = func* EOF
-func      = "fun" IDENT "(" ")" ":" INDENT stmt* DEDENT
-stmt      = func_call SEMI
-func_call = IDENT "(" (LIT_INT | LIT_STRING) ")"
